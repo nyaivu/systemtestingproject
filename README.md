@@ -25,6 +25,7 @@ test/
 ├── cart.demo.test.js      DEMO: unit tests, toThrow ≈ pytest.raises
 ├── pricing.param.test.js  DEMO: it.each tables, rounding boundaries
 ├── payment.edge.test.js   DEMO: edge/boundary testing mindset
+├── receipt.demo.test.js   DEMO: golden-output + end-to-end checkout flow
 ├── terminal.mock.demo.test.js  DEMO: vi.fn(), vi.spyOn(), scripted flakiness
 ├── inventory.bughunt.test.js   BUG HUNT: correct behavior → currently RED
 └── practice/              TODO stubs for YOU to write (incl. terminal mocks)
@@ -40,11 +41,11 @@ npm install            # vitest only (already done if node_modules exists)
 
 ```bash
 npm test
-# Test Files  1 failed | 8 passed (9)
-# Tests       2 failed | 166 passed | 37 todo
+# Test Files  1 failed | 9 passed (10)
+# Tests       2 failed | 194 passed | 37 todo
 ```
 
-- **166 passing demos** — unit, parametrize, edge, and mocking handbook.
+- **194 passing demos** — unit, parametrize, edge, golden, and mocking handbook.
 - **37 todos** — the practice stubs (`it.todo(...)`) waiting for you.
 - **2 failures** — intentional: a bug hunt (below).
 
@@ -107,8 +108,9 @@ older blog posts (and jest ≤29) say it blanks the function. Test the
 library's real behavior, not the tutorial's memory.
 
 ### 4. Write your own (suggestions)
-- `renderReceipt` has no demo coverage — write a golden test: assert the
-  exact array of printed lines for a fixed order.
+- `test/receipt.demo.test.js` shows the golden pattern — now write one for
+  a cart containing the tax-exempt milk, so the receipt renders WITHOUT a
+  DISCOUNT line but WITH a loyalty line. Pin every string.
 - Invariant table: `payCash(t, t + x)` should always give change `x`.
 - Mutation practice: flip `>=` to `>` in `pricing.applyCoupon`'s min-spend
   check, or change a rounding constant — do your tests die? A green suite
