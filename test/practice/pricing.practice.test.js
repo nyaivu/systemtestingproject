@@ -9,10 +9,19 @@ import { calculateTotals, roundDiv } from "../../src/pricing.js";
 import { CHIPS, COFFEE, MILK, SANDWICH, TODAY } from "../fixtures.js";
 
 describe("stacked coupons", () => {
-  it.todo("two percent coupons add up");
-  // TODO: 4 coffees = 1400. WELCOME10 (140) + HALFOFF (700) = 840 discount.
   //   Use calculateTotals(cart, { coupons: ["WELCOME10", "HALFOFF"], today: TODAY })
   //   and assert .discount === 840.
+  it("should add up 2 coupons", () => {
+    const cart = new Cart();
+    cart.add(COFFEE, 4);
+    const expectedDiscount = 840;
+
+    const result = calculateTotals(cart, {
+      coupons: ["WELCOME10", "HALFOFF"],
+      today: TODAY,
+    });
+    expect(result.discount).toBe(expectedDiscount);
+  });
 
   it.todo("stacking cannot push discount past the subtotal");
   // TODO: cheapest cart (1 chips = 199) + everything generous.
@@ -30,9 +39,9 @@ describe("tax proration", () => {
     cart.add(MILK);
     const t = calculateTotals(cart, { coupons: ["WELCOME10"], today: TODAY });
     expect(t.subtotal).toBe(1125);
-    expect(t.discount).toBe(113);  // 112.5 -> half-up
-    expect(t.taxable).toBe(630);   // 700 - roundDiv(113*700/1125) = 700 - 70
-    expect(t.tax).toBe(52);        // 630*825/10000 = 51.975 -> 52
+    expect(t.discount).toBe(113); // 112.5 -> half-up
+    expect(t.taxable).toBe(630); // 700 - roundDiv(113*700/1125) = 700 - 70
+    expect(t.tax).toBe(52); // 630*825/10000 = 51.975 -> 52
     expect(t.total).toBe(1064);
   });
 
@@ -58,14 +67,15 @@ describe("custom tax rates", () => {
   it.each([
     // [rateBps, expectedTaxCents]  — verify each with roundDiv by hand first!
     [0, 0],
-    [500, 88],    // 1750*0.05 = 87.5 -> half-up 88
-    [825, 144],   // 144.375 -> 144
+    [500, 88], // 1750*0.05 = 87.5 -> half-up 88
+    [825, 144], // 144.375 -> 144
     // TODO: add 999 (174.825 -> 175) and one more row of your choice.
   ])("tax at %i bps on $17.50 is %i cents", (rateBps, expected) => {
     const cart = new Cart();
     cart.add(SANDWICH, 2);
-    expect(calculateTotals(cart, { taxBps: rateBps, today: TODAY }).tax)
-      .toBe(expected);
+    expect(calculateTotals(cart, { taxBps: rateBps, today: TODAY }).tax).toBe(
+      expected,
+    );
   });
 });
 

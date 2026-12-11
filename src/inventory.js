@@ -23,7 +23,9 @@ export class StockLedger {
 
   setStock(sku, qty) {
     if (!Number.isInteger(qty) || qty < 0) {
-      throw new InventoryError(`stock must be a non-negative int, got ${JSON.stringify(qty)}`);
+      throw new InventoryError(
+        `stock must be a non-negative int, got ${JSON.stringify(qty)}`,
+      );
     }
     this._stock.set(sku, qty);
   }
@@ -31,11 +33,15 @@ export class StockLedger {
   /** Reserve `qty` units for a sale. Returns units left on shelf. */
   reserve(sku, qty) {
     if (!isPositiveInt(qty)) {
-      throw new InventoryError(`reserve qty must be positive int, got ${JSON.stringify(qty)}`);
+      throw new InventoryError(
+        `reserve qty must be positive int, got ${JSON.stringify(qty)}`,
+      );
     }
     const available = this._stock.get(sku) ?? 0;
-    if (qty >= available) {
-      throw new InsufficientStockError(`want ${qty} of ${sku}, only ${available} on shelf`);
+    if (qty > available) {
+      throw new InsufficientStockError(
+        `want ${qty} of ${sku}, only ${available} on shelf`,
+      );
     }
     this._stock.set(sku, available - qty);
     return available - qty;
@@ -44,14 +50,18 @@ export class StockLedger {
   /** Cancel a reservation (customer changed their mind). */
   release(sku, qty) {
     if (!isPositiveInt(qty)) {
-      throw new InventoryError(`release qty must be positive int, got ${JSON.stringify(qty)}`);
+      throw new InventoryError(
+        `release qty must be positive int, got ${JSON.stringify(qty)}`,
+      );
     }
     this._stock.set(sku, this.stockOf(sku) + qty);
   }
 
   restock(sku, qty) {
     if (!isPositiveInt(qty)) {
-      throw new InventoryError(`restock qty must be positive int, got ${JSON.stringify(qty)}`);
+      throw new InventoryError(
+        `restock qty must be positive int, got ${JSON.stringify(qty)}`,
+      );
     }
     this._stock.set(sku, this.stockOf(sku) + qty);
   }
