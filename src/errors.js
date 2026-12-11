@@ -1,22 +1,9 @@
-// Domain exceptions for the kiosk app.
-//
-// A single base class makes "any kiosk failure" assertions easy:
-//   expect(() => ...).toThrow(KioskError)
-
 export class KioskError extends Error {}
-
 export class UnknownProductError extends KioskError {}
-
 export class InvalidBarcodeError extends KioskError {}
-
 export class InvalidQuantityError extends KioskError {}
-
 export class AgeRestrictedError extends KioskError {}
-
 export class CouponError extends KioskError {}
-
 export class PaymentError extends KioskError {}
-
 export class InsufficientStockError extends KioskError {}
-
 export class InventoryError extends KioskError {}

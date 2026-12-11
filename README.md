@@ -29,6 +29,7 @@ test/
 ├── cart.demo.test.js      DEMO: unit tests, toThrow ≈ pytest.raises
 ├── pricing.param.test.js  DEMO: it.each tables, rounding boundaries
 ├── payment.edge.test.js   DEMO: edge/boundary testing mindset
+├── receipt.demo.test.js   DEMO: golden-output + end-to-end checkout flow
 ├── terminal.mock.demo.test.js  DEMO: vi.fn(), vi.spyOn(), scripted flakiness
 ├── inventory.bughunt.test.js   BUG HUNT: correct behavior → currently RED
 └── practice/              TODO stubs for YOU to write (incl. terminal mocks)
@@ -37,18 +38,20 @@ test/
 ## Setup
 
 ```bash
-npm install            # vitest only (already done if node_modules exists)
+npm install
 ```
+
+This installs Vitest, the test runner. Skip it if `node_modules/` exists.
 
 ## What you should see out of the box
 
 ```bash
 npm test
-# Test Files  1 failed | 8 passed (9)
-# Tests       2 failed | 166 passed | 37 todo
+Test Files  1 failed | 9 passed (10)
+Tests       2 failed | 194 passed | 37 todo
 ```
 
-- **166 passing demos** — unit, parametrize, edge, and mocking handbook.
+- **194 passing demos** — unit, parametrize, edge, golden, and mocking handbook.
 - **37 todos** — the practice stubs (`it.todo(...)`) waiting for you.
 - **2 failures** — intentional: a bug hunt (below).
 
@@ -105,6 +108,7 @@ const terminal = {
     .mockResolvedValue({ status: "approved", authCode: "A1" }),
 };
 await runCardCheckout({ totalCents: 500, terminal, sleep: async () => {} });
+<<<<<<< HEAD
 expect(terminal.charge).toHaveBeenCalledTimes(2); // behavior
 expect(terminal.charge).toHaveBeenCalledWith(
   500,
@@ -112,6 +116,12 @@ expect(terminal.charge).toHaveBeenCalledWith(
     idempotencyKey: expect.any(String),
   }),
 );
+=======
+expect(terminal.charge).toHaveBeenCalledTimes(2);
+expect(terminal.charge).toHaveBeenCalledWith(500, expect.objectContaining({
+  idempotencyKey: expect.any(String),
+}));
+>>>>>>> 6fce75f37693ad93503854cfc4cf014995195aa9
 ```
 
 Then do `test/practice/terminal.practice.test.js`: refund retries, backoff
@@ -122,9 +132,15 @@ older blog posts (and jest ≤29) say it blanks the function. Test the
 library's real behavior, not the tutorial's memory.
 
 ### 4. Write your own (suggestions)
+<<<<<<< HEAD
 
 - `renderReceipt` has no demo coverage — write a golden test: assert the
   exact array of printed lines for a fixed order.
+=======
+- `test/receipt.demo.test.js` shows the golden pattern — now write one for
+  a cart containing the tax-exempt milk, so the receipt renders WITHOUT a
+  DISCOUNT line but WITH a loyalty line. Pin every string.
+>>>>>>> 6fce75f37693ad93503854cfc4cf014995195aa9
 - Invariant table: `payCash(t, t + x)` should always give change `x`.
 - Mutation practice: flip `>=` to `>` in `pricing.applyCoupon`'s min-spend
   check, or change a rounding constant — do your tests die? A green suite
@@ -156,15 +172,19 @@ library's real behavior, not the tutorial's memory.
 
 ```bash
 npm run cli
-> menu            # products, barcodes (type last 4 digits), coupons
-> scan 3457 2     # 2 coffees
-> id 1100         # verify age for the cider
+> menu
+> scan 3457 2
+> id 1100
 > coupon WELCOME10
 > show
-> pay cash 25.00  # receipt + change breakdown
-> pay card        # goes through the FLAKY terminal — watch it retry/decline
+> pay cash 25.00
+> pay card
 > refund AUTH1 7.00
 ```
+
+Type `help` inside the kiosk for the full command list. `scan` accepts a
+barcode or its last 4 digits; `id` verifies age for the cider; `pay card`
+goes through the FLAKY terminal, so watch it retry, decline, or succeed.
 
 Note: the shipped `inventory.js` bug also bites the CLI — trying to buy the
 _last_ units in stock (exactly all 20 of one item) errors out until you fix it.

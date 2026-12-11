@@ -1,20 +1,5 @@
-// Interactive kiosk / cashier demo:  npm run cli   (or: node cli.js)
-//
-// Commands:
-//   scan <barcode> [qty]   add item by scanning (or use last 4 digits of SKU)
-//   add <sku> [qty]        same as scan
-//   remove <sku>
-//   id <sku>               verify age for a restricted item
-//   coupon <CODE>          queue a coupon for this transaction
-//   show                   print the cart + running totals
-//   pay cash <amount>      tender cash (dollars, e.g. 25.00)
-//   pay card               tender via card terminal (the real one is flaky!)
-//   refund <auth> <amt>    refund a card payment
-//   quit
-
 import * as readline from "node:readline/promises";
 import { stdin, stdout } from "node:process";
-
 import { Cart } from "./src/cart.js";
 import { KioskError } from "./src/errors.js";
 import { StockLedger } from "./src/inventory.js";
@@ -23,10 +8,22 @@ import { COUPONS, calculateTotals, pointsEarned } from "./src/pricing.js";
 import { CATALOG, getProduct } from "./src/products.js";
 import { formatMoney, renderReceipt, transactionId } from "./src/receipt.js";
 import { FlakyCardTerminal, runCardCheckout, runCardRefund } from "./src/terminal.js";
-
 const STORE = "NODE-MART KIOSK";
-const terminal = new FlakyCardTerminal(); // the real device lives at this boundary
 
+const USAGE = [
+  "menu                 list products, barcodes, coupons",
+  "scan <barcode> [qty] add item by scanning (last 4 SKU digits work too)",
+  "add <sku> [qty]      same as scan",
+  "remove <sku>         take the line out of the cart",
+  "id <sku>             verify age for a restricted item",
+  "coupon <CODE>        queue a coupon for this transaction",
+  "show                 print the cart + running totals",
+  "pay cash <amount>    tender cash, e.g. pay cash 25.00",
+  "pay card             tender via the (flaky) card terminal",
+  "refund <auth> <amt>  refund a card payment",
+  "quit                 leave the kiosk",
+].join("\n");
+const terminal = new FlakyCardTerminal();
 function resolveSku(token) {
   if (CATALOG.has(token)) return token;
   const matches = [...CATALOG.keys()].filter((sku) => sku.endsWith(token));
@@ -34,7 +31,6 @@ function resolveSku(token) {
   if (matches.length > 1) throw new KioskError(`ambiguous suffix ${token}: ${matches}`);
   throw new KioskError(`no such product: ${token}`);
 }
-
 function menu() {
   console.log(`\n${"ITEM".padEnd(26)}${"SKU (last 4)".padStart(13)}${"PRICE".padStart(9)}`);
   console.log("-".repeat(48));
@@ -48,7 +44,6 @@ function menu() {
   }
   console.log(`Coupons: ${[...COUPONS.keys()].sort().join(", ")}`);
 }
-
 function show(cart, coupons, ledger) {
   if (cart.isEmpty) {
     console.log("(cart is empty)");
@@ -65,7 +60,6 @@ function show(cart, coupons, ledger) {
     console.log(`${label.padEnd(26)}${formatMoney(v).padStart(10)}`);
   }
 }
-
 function finish(cart, coupons, ledger, tenderedCents, changeCents) {
   const t = calculateTotals(cart, { coupons });
   const now = new Date();
@@ -89,16 +83,12 @@ function finish(cart, coupons, ledger, tenderedCents, changeCents) {
   cart.clear();
   coupons.length = 0;
 }
-
 function main() {
   const rl = readline.createInterface({ input: stdin, output: stdout });
   const cart = new Cart();
   const coupons = [];
   const ledger = new StockLedger(Object.fromEntries([...CATALOG.keys()].map((s) => [s, 20])));
   console.log(`Welcome to ${STORE}. Type 'menu' to see products, 'help' for commands.`);
-
-  // Event-driven: robust for both a real terminal AND piped stdin
-  // (an await-loop races with fast input and drops lines).
   let closed = false;
   rl.setPrompt("\n> ");
   rl.prompt();
@@ -109,7 +99,7 @@ function main() {
       try {
         switch (cmd.toLowerCase()) {
           case "help":
-            console.log("// see the command list at the top of cli.js");
+            console.log(USAGE);
             break;
           case "menu":
             menu();
@@ -118,7 +108,7 @@ function main() {
           case "add": {
             const qty = args.length > 1 ? Number(args[1]) : 1;
             const sku = resolveSku(args[0]);
-            ledger.reserve(sku, qty); // throws if the shelf can't cover it
+            ledger.reserve(sku, qty);
             cart.add(sku, qty);
             console.log(`added ${getProduct(sku).name} x${qty}`);
             break;
@@ -196,5 +186,4 @@ function main() {
     console.log("bye");
   });
 }
-
 main();
