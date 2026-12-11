@@ -34,15 +34,17 @@ test/
 ## Setup
 
 ```bash
-npm install            # vitest only (already done if node_modules exists)
+npm install
 ```
+
+This installs Vitest, the test runner. Skip it if `node_modules/` exists.
 
 ## What you should see out of the box
 
 ```bash
 npm test
-# Test Files  1 failed | 9 passed (10)
-# Tests       2 failed | 194 passed | 37 todo
+Test Files  1 failed | 9 passed (10)
+Tests       2 failed | 194 passed | 37 todo
 ```
 
 - **194 passing demos** — unit, parametrize, edge, golden, and mocking handbook.
@@ -142,15 +144,19 @@ library's real behavior, not the tutorial's memory.
 
 ```bash
 npm run cli
-> menu            # products, barcodes (type last 4 digits), coupons
-> scan 3457 2     # 2 coffees
-> id 1100         # verify age for the cider
+> menu
+> scan 3457 2
+> id 1100
 > coupon WELCOME10
 > show
-> pay cash 25.00  # receipt + change breakdown
-> pay card        # goes through the FLAKY terminal — watch it retry/decline
+> pay cash 25.00
+> pay card
 > refund AUTH1 7.00
 ```
+
+Type `help` inside the kiosk for the full command list. `scan` accepts a
+barcode or its last 4 digits; `id` verifies age for the cider; `pay card`
+goes through the FLAKY terminal, so watch it retry, decline, or succeed.
 
 Note: the shipped `inventory.js` bug also bites the CLI — trying to buy the
 *last* units in stock (exactly all 20 of one item) errors out until you fix it.
