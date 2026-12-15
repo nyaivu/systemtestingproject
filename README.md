@@ -1,7 +1,8 @@
 # NODE-MART Kiosk — a JavaScript testing practice ground
 
-Name: Marvello Adwitya Nyahu
-NIM: 2455011013
+## Name: Marvello Adwitya Nyahu
+
+## NIM: 2455011013
 
 A cashier / kiosk app built specifically so you can practice
 **unit testing**, **parametrized testing**, and **edge/boundary testing**
