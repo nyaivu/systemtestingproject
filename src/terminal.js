@@ -8,7 +8,7 @@ export class FlakyCardTerminal {
     await defaultSleep(30);
     const r = Math.random();
     if (r < 0.05) throw new Error("TIMEOUT");
-    if (r < 0.10) throw new Error("NETWORK_DOWN");
+    if (r < 0.1) throw new Error("NETWORK_DOWN");
     if (r < 0.25) return DECLINED("INSUFFICIENT_FUNDS");
     return APPROVED(`AUTH${Math.floor(Math.random() * 1e6)}`);
   }
@@ -31,7 +31,12 @@ async function attemptLoop(call, { retries, backoffMs, sleep }) {
   for (let attempt = 1; attempt <= retries; attempt++) {
     if (attempt > 1) await sleep(backoffMs * 2 ** (attempt - 2));
     try {
-      return { result: await call(attempt), attempts: attempt, exhausted: false, lastError };
+      return {
+        result: await call(attempt),
+        attempts: attempt,
+        exhausted: false,
+        lastError,
+      };
     } catch (err) {
       lastError = err;
     }
@@ -40,20 +45,33 @@ async function attemptLoop(call, { retries, backoffMs, sleep }) {
 }
 function classify({ result, attempts, exhausted, lastError }) {
   if (exhausted) {
-    return { ok: false, reason: "unreachable", attempts,
-             error: lastError ? lastError.message : "unknown" };
+    return {
+      ok: false,
+      reason: "unreachable",
+      attempts,
+      error: lastError ? lastError.message : "unknown",
+    };
   }
   if (result && result.status === "approved") {
     return { ok: true, authCode: result.authCode ?? null, attempts };
   }
   if (result && result.status === "declined") {
-    return { ok: false, reason: "declined", declineCode: result.reason ?? null, attempts };
+    return {
+      ok: false,
+      reason: "declined",
+      declineCode: result.reason ?? null,
+      attempts,
+    };
   }
   return { ok: false, reason: "malformed", attempts };
 }
 export async function runCardCheckout({
-  totalCents, terminal, idempotencyKey = makeIdempotencyKey(),
-  retries = 3, backoffMs = 200, sleep = defaultSleep,
+  totalCents,
+  terminal,
+  idempotencyKey = makeIdempotencyKey(),
+  retries = 3,
+  backoffMs = 200,
+  sleep = defaultSleep,
 }) {
   const p = payCard(totalCents);
   const outcome = await attemptLoop(
@@ -63,8 +81,12 @@ export async function runCardCheckout({
   return classify(outcome);
 }
 export async function runCardRefund({
-  authCode, amountCents, terminal,
-  retries = 3, backoffMs = 200, sleep = defaultSleep,
+  authCode,
+  amountCents,
+  terminal,
+  retries = 3,
+  backoffMs = 200,
+  sleep = defaultSleep,
 }) {
   if (typeof authCode !== "string" || authCode.length === 0) {
     throw new PaymentError("refund needs an authCode");
