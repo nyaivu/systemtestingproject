@@ -3,6 +3,7 @@ import { Cart } from "../../src/cart.js";
 import { calculateTotals, roundDiv } from "../../src/pricing.js";
 import { CHIPS, COFFEE, MILK, SANDWICH, TODAY } from "../fixtures.js";
 describe("stacked coupons", () => {
+<<<<<<< HEAD
   //   Use calculateTotals(cart, { coupons: ["WELCOME10", "HALFOFF"], today: TODAY })
   //   and assert .discount === 840.
   it("should add up 2 coupons", () => {
@@ -17,6 +18,9 @@ describe("stacked coupons", () => {
     expect(result.discount).toBe(expectedDiscount);
   });
 
+=======
+  it.todo("two percent coupons add up");
+>>>>>>> a6c14af47d3e61bcf74ba731738dc1fef2da56c8
   it.todo("stacking cannot push discount past the subtotal");
 });
 describe("tax proration", () => {

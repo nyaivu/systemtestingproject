@@ -109,6 +109,7 @@ const terminal = {
 };
 await runCardCheckout({ totalCents: 500, terminal, sleep: async () => {} });
 <<<<<<< HEAD
+<<<<<<< HEAD
 expect(terminal.charge).toHaveBeenCalledTimes(2); // behavior
 expect(terminal.charge).toHaveBeenCalledWith(
   500,
@@ -117,6 +118,8 @@ expect(terminal.charge).toHaveBeenCalledWith(
   }),
 );
 =======
+=======
+>>>>>>> a6c14af47d3e61bcf74ba731738dc1fef2da56c8
 expect(terminal.charge).toHaveBeenCalledTimes(2);
 expect(terminal.charge).toHaveBeenCalledWith(500, expect.objectContaining({
   idempotencyKey: expect.any(String),
@@ -133,6 +136,7 @@ library's real behavior, not the tutorial's memory.
 
 ### 4. Write your own (suggestions)
 <<<<<<< HEAD
+<<<<<<< HEAD
 
 - `renderReceipt` has no demo coverage — write a golden test: assert the
   exact array of printed lines for a fixed order.
@@ -141,6 +145,11 @@ library's real behavior, not the tutorial's memory.
   a cart containing the tax-exempt milk, so the receipt renders WITHOUT a
   DISCOUNT line but WITH a loyalty line. Pin every string.
 >>>>>>> 6fce75f37693ad93503854cfc4cf014995195aa9
+=======
+- `test/receipt.demo.test.js` shows the golden pattern — now write one for
+  a cart containing the tax-exempt milk, so the receipt renders WITHOUT a
+  DISCOUNT line but WITH a loyalty line. Pin every string.
+>>>>>>> a6c14af47d3e61bcf74ba731738dc1fef2da56c8
 - Invariant table: `payCash(t, t + x)` should always give change `x`.
 - Mutation practice: flip `>=` to `>` in `pricing.applyCoupon`'s min-spend
   check, or change a rounding constant — do your tests die? A green suite
